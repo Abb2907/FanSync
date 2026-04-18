@@ -21,8 +21,8 @@ let chatMessages = [];
 
 // Team stats (for UI interaction mock)
 let teamStats = {
-    home: { name: 'Royals', reactions: 0 },
-    away: { name: 'Titans', reactions: 0 }
+    home: { name: 'RCB', reactions: 0 },
+    away: { name: 'DC', reactions: 0 }
 };
 
 io.on('connection', (socket) => {

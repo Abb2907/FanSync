@@ -18,13 +18,13 @@
 
 /* Team-Specific Themes */
 body.theme-home {
-    --accent-color: #e11d48; /* Royals Red */
-    --accent-glow: rgba(225, 29, 72, 0.5);
+    --accent-color: #ef4444; /* RCB Red */
+    --accent-glow: rgba(239, 68, 68, 0.5);
 }
 
 body.theme-away {
-    --accent-color: #10b981; /* Titans Green */
-    --accent-glow: rgba(16, 185, 129, 0.5);
+    --accent-color: #0ea5e9; /* DC Blue */
+    --accent-glow: rgba(14, 165, 233, 0.5);
 }
 
 * {
@@ -145,7 +145,7 @@ h1 {
     content: '';
     position: absolute;
     top: 0; left: 0; right: 0; height: 4px;
-    background: linear-gradient(90deg, #e11d48, #10b981);
+    background: linear-gradient(90deg, #ef4444, #0ea5e9);
 }
 
 .team {
