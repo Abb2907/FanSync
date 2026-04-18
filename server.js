@@ -1,94 +1,46 @@
+require('dotenv').config();
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const path = require('path');
+const customParser = require('socket.io-msgpack-parser');
+
+const store = require('./state/store');
+const chatHandler = require('./sockets/chatHandler');
+const eventRoutes = require('./routes/eventRoutes');
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server);
 
-// Serve static files from 'public' directory
+// Use MessagePack for efficient binary transfer
+const io = new Server(server, {
+    parser: customParser,
+    cors: { origin: process.env.CORS_ORIGIN || '*' }
+});
+
+// Middleware
+app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Store latest match events for new connected clients
-let matchEvents = [
-    { id: 1, time: '3 Mins Ago', text: 'What a clear goal from the edge of the box!', type: 'highlight' },
-    { id: 2, time: '7 Mins Ago', text: 'Substitution: Player 9 in, Player 10 out.', type: 'info' }
-];
+// Make io accessible to routers
+app.set('io', io);
 
-// Active chat messages
-let chatMessages = [];
+// Mount API Routes
+app.use('/api/event', eventRoutes);
 
-// Team stats (for UI interaction mock)
-let teamStats = {
-    home: { name: 'RCB', reactions: 0 },
-    away: { name: 'DC', reactions: 0 }
-};
-
+// Socket connections
 io.on('connection', (socket) => {
     console.log('A fan connected:', socket.id);
 
-    // Send initial state to the newly connected fan
-    socket.emit('initial_state', {
-        matchEvents,
-        chatMessages,
-        teamStats
-    });
+    // Send initial state to the newly connected fan from the central store
+    const currentState = store.getState();
+    socket.emit('initial_state', currentState);
 
-    // Handle new chat message
-    socket.on('chat_message', (msgData) => {
-        const message = {
-            id: Date.now(),
-            user: msgData.user,
-            text: msgData.text,
-            team: msgData.team,
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        };
-        chatMessages.push(message);
-        
-        // Keep only last 50 messages
-        if (chatMessages.length > 50) chatMessages.shift();
-        
-        io.emit('chat_message', message);
-    });
-
-    // Handle reaction
-    socket.on('send_reaction', (data) => {
-        // data: { team: 'home' | 'away', emoji: '🔥' }
-        if (teamStats[data.team]) {
-            teamStats[data.team].reactions++;
-            
-            // Broadcast the reaction so others can see it immediately
-            io.emit('reaction_update', {
-                team: data.team,
-                emoji: data.emoji,
-                total: teamStats[data.team].reactions
-            });
-        }
-    });
-
-    // Simulated new match event every 60 seconds (for demo purposes)
-    // Removed interval to avoid multiple intervals across connections.
-    
-    socket.on('disconnect', () => {
-        console.log('Fan disconnected:', socket.id);
-    });
-});
-
-// Admin endpoint to trigger a new event manually via postman/curl if needed
-app.post('/api/event', express.json(), (req, res) => {
-    const newEvent = {
-        id: Date.now(),
-        time: 'Just Now',
-        text: req.body.text || 'Exciting play on the field!',
-        type: req.body.type || 'info'
-    };
-    matchEvents.unshift(newEvent);
-    io.emit('new_match_event', newEvent);
-    res.json({ success: true, event: newEvent });
+    // Bind chat handler to this socket
+    chatHandler(io, socket, store);
 });
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
-    console.log(`Server listening on port ${PORT}`);
+    console.log(`FanSync Server listening on port ${PORT}`);
 });
