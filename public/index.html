@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FanSync - Live Match Experience</title>
+    <!-- Google Fonts for Modern Appearance -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Load Socket.io Client -->
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body class="theme-neutral">
+    
+    <!-- Background Elements for Premium Look -->
+    <div class="bg-gradient"></div>
+    <div class="glass-overlay"></div>
+
+    <header class="app-header">
+        <div class="logo">
+            <span class="logo-icon">⚡</span>
+            <h1>FanSync</h1>
+        </div>
+        <div class="user-profile">
+            <span id="currentUser">Guest Fan</span>
+            <div class="avatar"></div>
+        </div>
+    </header>
+
+    <main class="dashboard">
+        
+        <!-- Team Matchup Section -->
+        <section class="match-scorecard glass-panel">
+            <div class="team team-home" onclick="setTeamPreference('home')">
+                <div class="team-logo">🛡️</div>
+                <h2>Royals</h2>
+                <div class="reaction-count" id="homeReactions">0</div>
+                <button class="reaction-btn" onclick="sendReaction('home', '🔥')">🔥 React</button>
+            </div>
+            
+            <div class="match-center">
+                <div class="status-badge live-pulsate">LIVE</div>
+                <div class="score">2 - 1</div>
+                <div class="time">75:12</div>
+            </div>
+
+            <div class="team team-away" onclick="setTeamPreference('away')">
+                <div class="team-logo">⚔️</div>
+                <h2>Titans</h2>
+                <div class="reaction-count" id="awayReactions">0</div>
+                <button class="reaction-btn" onclick="sendReaction('away', '⚡')">⚡ React</button>
+            </div>
+        </section>
+
+        <div class="content-split">
+            <!-- Live Timeline -->
+            <section class="timeline-section glass-panel">
+                <div class="section-header">
+                    <h3>Match Timeline</h3>
+                    <span class="icon">⏱️</span>
+                </div>
+                <div class="timeline-container" id="timelineContainer">
+                    <!-- Events will be populated here via JS -->
+                </div>
+            </section>
+
+            <!-- Fan Discussion Zone -->
+            <section class="discussion-section glass-panel">
+                <div class="section-header">
+                    <h3>Fan Zone</h3>
+                    <div class="online-count"><span class="dot"></span> <span id="onlineUsers">124</span> Online</div>
+                </div>
+                
+                <div class="chat-container" id="chatContainer">
+                    <!-- Messages will appear here -->
+                </div>
+
+                <div class="chat-input-area">
+                    <input type="text" id="chatInput" placeholder="Join the discussion..." autocomplete="off">
+                    <button class="send-btn" onclick="sendMessage()">
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Floating Reactions Animation Container -->
+    <div id="reactionsContainer" class="floating-reactions"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
